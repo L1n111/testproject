@@ -5,6 +5,12 @@ using System.Text;
 using System.Threading.Tasks;
 using testproject.Models;
 
+using Firebase.Auth;
+using Firebase.Auth.Providers;
+using Firebase.Auth.Repository;
+using Firebase.Database;
+using Firebase.Database.Query;
+
 namespace testproject.Services
 {
     internal class DataRepo
@@ -43,7 +49,7 @@ namespace testproject.Services
         {
             songlst.Remove(song);
             return true;
-        }   
+        }
         public static async void AddGenreAsync(string key, Genre genre)
         {
             genres.Add(key, genre);
@@ -72,6 +78,35 @@ namespace testproject.Services
             {
                 return false;
             }
+        }
+        //firebase
+        private FirebaseAuthClient authConnectionClient;
+        private FirebaseClient fireBaseConnectionClient;
+        const string API_KEY = "AIzaSyBuhQdglMWqQ1urishNvvVAn5r33hu0HQQ";
+        const string AUTH_DOMAIN = "song-search-4c7ce.firebaseapp.com";
+        const string DB_DOMAIN = "https://song-search-4c7ce-default-rtdb.europe-west1.firebasedatabase.app";
+
+        private DataRepo()
+        {
+            var config = new FirebaseAuthConfig()
+            {
+                ApiKey = API_KEY,
+                AuthDomain = AUTH_DOMAIN,
+                Providers = new FirebaseAuthProvider[]
+                {
+                    new EmailProvider()
+                }
+            };
+            authConnectionClient = new FirebaseAuthClient(config); //ההתחברות
+
+            fireBaseConnectionClient =
+              new FirebaseClient(DB_DOMAIN, 
+              new FirebaseOptions
+              {
+                  AuthTokenAsyncFactory = () => Task.FromResult(authConnectionClient.User.Credential.IdToken)
+              });
+
+
         }
     }
 }
