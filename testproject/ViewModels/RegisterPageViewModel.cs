@@ -11,7 +11,7 @@ namespace testproject.ViewModels
         public ICommand RegisterCommand { get; set; }
         public RegisterPageViewModel()
         {
-            RegisterCommand = new Command(Register);
+            //RegisterCommand = new Command(Register);
             BirthDate = DateTime.Today; // Default date
         }
 
@@ -92,7 +92,7 @@ namespace testproject.ViewModels
             }
         }
 
-        private async void Register()
+        /*private async void Register()
         {
             if (string.IsNullOrEmpty(Name) ||
                 string.IsNullOrEmpty(Email) ||
@@ -129,7 +129,7 @@ namespace testproject.ViewModels
             {
                 ShowError("User already exists");
             }
-        }
+        }*/
 
         private void ShowError(string message)
         {

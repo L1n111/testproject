@@ -63,22 +63,9 @@ namespace testproject.ViewModels
 
         private async void SignIn()
         {
-            var users = await DataRepo.GetUsersAsync();
-            if (string.IsNullOrEmpty(Email) ||
-                string.IsNullOrEmpty(Password))
-            {
-                ShowError("All fields are required.");
-                return;
-            }
-            User foundUser = users.FirstOrDefault(u => u.Email.Equals(Email));
-            if (foundUser != null && foundUser.Password == Password)
-            {
-                await Shell.Current.GoToAsync($"//{nameof(CoLView)}"); ;
-            }
-            else
-            {
-                ShowError("Wrong e-mail or password");
-            }
+            if (await DataRepo.CheckUserAuthAsync(_email, _password))
+                await Shell.Current.GoToAsync($"//{nameof(CoLView)}");
+
         }
         private void ShowError(string message)
         {
@@ -89,5 +76,6 @@ namespace testproject.ViewModels
         {
             await Shell.Current.GoToAsync($"//{nameof(RegisterPage)}");
         }
+
     }
 }
