@@ -8,74 +8,101 @@ using testproject.Models;
 using testproject.Services;
 using testproject.Views;
 
-namespace testproject.ViewModels
+namespace testproject.ViewModels;
+
+using Firebase.Auth;
+using Firebase.Auth.Providers;
+using Firebase.Auth.Repository;
+using Firebase.Database;
+using Firebase.Database.Query;
+
+internal class LoginPageViewModel : ViewModelBase
 {
-    internal class LoginPageViewModel : ViewModelBase
+    public ICommand SignInCommand { get; set; }
+    public ICommand GoToRegister { get; set; }
+    public LoginPageViewModel()
     {
-        public ICommand SignInCommand { get; set; }
-        public ICommand GoToRegister { get; set; }
-        public LoginPageViewModel()
+        SignInCommand = new Command(SignIn);
+        GoToRegister = new Command(GoToRegisterAsync);
+    }
+    private string _email;
+    public string Email
+    {
+        get => _email;
+        set
         {
-            SignInCommand = new Command(SignIn);
-            GoToRegister = new Command(GoToRegisterAsync);
+            _email = value;
+            OnPropertyChanged();
         }
-        private string _email;
-        public string Email
+    }
+    private string _password;
+    public string Password
+    {
+        get => _password;
+        set
         {
-            get => _email;
-            set
-            {
-                _email = value;
-                OnPropertyChanged();
-            }
+            _password = value;
+            OnPropertyChanged();
         }
-        private string _password;
-        public string Password
-        {
-            get => _password;
-            set
-            {
-                _password = value;
-                OnPropertyChanged();
-            }
-        }
-        private string _errorMessage;
+    }
+    private string _errorMessage;
 
-        public string ErrorMessage
+    public string ErrorMessage
+    {
+        get => _errorMessage;
+        set
         {
-            get => _errorMessage;
-            set
-            {
-                _errorMessage = value;
-                OnPropertyChanged();
-            }
+            _errorMessage = value;
+            OnPropertyChanged();
         }
-        private bool _isErrorVisible;
-        public bool IsErrorVisible
+    }
+    private bool _isErrorVisible;
+    public bool IsErrorVisible
+    {
+        get => _isErrorVisible;
+        set
         {
-            get => _isErrorVisible;
-            set
-            {
-                _isErrorVisible = value;
-                OnPropertyChanged();
-            }
+            _isErrorVisible = value;
+            OnPropertyChanged();
         }
+    }
+    public static string uuid;
 
-        private async void SignIn()
-        {
-            if (await DataRepo.CheckUserAuthAsync(_email, _password))
-                await Shell.Current.GoToAsync($"//{nameof(CoLView)}");
-
-        }
-        private void ShowError(string message)
-        {
-            ErrorMessage = message;
-            IsErrorVisible = true; // Makes the label appear
-        }
-        private async void GoToRegisterAsync()
-        {
-            await Shell.Current.GoToAsync($"//{nameof(RegisterPage)}");
-        }
+    private async void SignIn()
+    {
+        if (await CheckUserAuthAsync(_email, _password))
+            await Shell.Current.GoToAsync($"//{nameof(CoLView)}");
 
     }
+
+    public static async Task<bool> CheckUserAuthAsync(string email, string password)
+    {
+        if (email == null || password == null)
+        {
+            return false;
+        }
+        try
+        {
+            var respondAuthUserData = await DataRepo.authConnectionClient.SignInWithEmailAndPasswordAsync(email, password);
+            uuid = DataRepo.authConnectionClient.User.Uid;
+            return true;
+        }
+        catch (FirebaseAuthException ex)
+        {
+
+            await Application.Current.MainPage.DisplayAlertAsync("Login Error", "Wrong credentials", "OK");
+            return false;
+        }
+    }
+
+    private void ShowError(string message)
+    {
+        ErrorMessage = message;
+        IsErrorVisible = true; // Makes the label appear
+    }
+    private async void GoToRegisterAsync()
+    {
+        await Shell.Current.GoToAsync($"//{nameof(RegisterPage)}");
+    }
+
 }
