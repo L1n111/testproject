@@ -1,7 +1,123 @@
 {
   "users": {
     "pE3rckr5c4Ttsx1qOf4dc9TUxQi2": {
-      "name": "testname"
+      "name": "testname",
+      "email": "testemail",
+      "birthdate": "2000-01-01",
+      "favourite_song": "testsong",
+      "favourite_genre": "testgenre",
+      "favourite_artist": "testartist",
+      "listening_count": 0,
+      "songs": {
+        "song_1": {
+          "name": "Cherry Waves",
+          "duration": 120,
+          "artist": "Deftones",
+          "icon": "cherrywaves.jpg",
+          "genreKeys": [ "AltRock", "Shoegaze" ]
+        },
+        "song_2": {
+          "name": "Be Quiet and Drive (Far Away)",
+          "duration": 308,
+          "artist": "Deftones",
+          "icon": "bequietanddrive.jfif",
+          "genreKeys": [ "AltRock", "Shoegaze" ]
+        },
+        "song_3": {
+          "name": "Stressed Out",
+          "duration": 202,
+          "artist": "Twenty One Pilots",
+          "icon": "stressedout.jfif",
+          "genreKeys": [ "Indie", "AltRock" ]
+        },
+        "song_4": {
+          "name": "gladiator",
+          "duration": 175,
+          "artist": "Kai Angel",
+          "icon": "gladiator.png",
+          "genreKeys": [ "Rap", "Indie" ]
+        },
+        "song_5": {
+          "name": "Everlong",
+          "duration": 250,
+          "artist": "Foo Fighters",
+          "icon": "everlong.jfif",
+          "genreKeys": [ "Rock", "AltRock" ]
+        },
+        "song_6": {
+          "name": "Do I Wanna Know?",
+          "duration": 263,
+          "artist": "Arctic Monkeys",
+          "icon": "doiwannaknow.jfif",
+          "genreKeys": [ "Indie", "Rock" ]
+        },
+        "song_7": {
+          "name": "Alright",
+          "duration": 219,
+          "artist": "Kendrick Lamar",
+          "icon": "alright.jpg",
+          "genreKeys": [ "Rap", "Jazz" ]
+        },
+        "song_8": {
+          "name": "Lose Yourself",
+          "duration": 321,
+          "artist": "Eminem",
+          "icon": "loseyourself.jpg",
+          "genreKeys": [ "Rap", "Rock" ]
+        },
+        "song_9": {
+          "name": "The Less I Know The Better",
+          "duration": 219,
+          "artist": "Tame Impala",
+          "icon": "thelessiknowthebetter.jpeg",
+          "genreKeys": [ "Indie", "AltRock" ]
+        },
+        "song_10": {
+          "name": "HUMBLE.",
+          "duration": 177,
+          "artist": "Kendrick Lamar",
+          "icon": "humble.png",
+          "genreKeys": [ "Rap", "Indie" ]
+        }
+      }
+    }
+  },
+  "genres": {
+    "Rock": {
+      "name": "Rock",
+      "icon": "*",
+      "color": "#B71C1C",
+      "order": 1
+    },
+    "Indie": {
+      "name": "Indie",
+      "icon": "*",
+      "color": "#E0A86E",
+      "order": 2
+    },
+    "Jazz": {
+      "name": "Jazz",
+      "icon": "*",
+      "color": "#1E3A5F",
+      "order": 3
+    },
+    "Rap": {
+      "name": "Rap",
+      "icon": "*",
+      "color": "#D4AF37",
+      "order": 4
+    },
+    "Shoegaze": {
+      "name": "Shoegaze",
+      "icon": "*",
+      "color": "#9B7EBD",
+      "order": 5
+    },
+    "AltRock": {
+      "name": "AltRock",
+      "icon": "*",
+      "color": "#455A64",
+      "order": 6
     }
   }
 }

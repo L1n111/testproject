@@ -14,6 +14,7 @@ namespace testproject.ViewModels
     {
         public ICommand AddSongCommand { get; set; }
         public ICommand RemoveSongCommand { get; set; }
+        public string UserUid => DataRepo.CurrentUserUid ?? "Not logged in";
 
         public CoLViewViewModel()
         {
@@ -21,11 +22,15 @@ namespace testproject.ViewModels
             AddSongCommand = new Command<Song>(AddSong);
             RemoveSongCommand = new Command<Song>(RemoveSong);
         }
-        public ObservableCollection<Song> Songs { get; set; }
-        private async void LoadSongs()
+        public ObservableCollection<Song> Songs { get; set; } = new ObservableCollection<Song>();
+        public async void LoadSongs()
         {
-            var songslst = await DataRepo.GetSongsAsync();
-            Songs = new ObservableCollection<Song>(songslst);
+            Songs.Clear();
+            if (DataRepo.songlst == null) return;
+            foreach (var song in DataRepo.songlst)
+            {
+                Songs.Add(song);
+            }
         }
         private async void AddSong(Song song)
         {

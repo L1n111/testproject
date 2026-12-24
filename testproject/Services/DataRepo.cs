@@ -18,16 +18,13 @@ namespace testproject.Services
         //firebase
         public static FirebaseAuthClient authConnectionClient;
         public static FirebaseClient fireBaseConnectionClient;
+        public static string CurrentUserUid { get; set; }
         const string API_KEY = "AIzaSyBuhQdglMWqQ1urishNvvVAn5r33hu0HQQ";
         const string AUTH_DOMAIN = "song-search-4c7ce.firebaseapp.com";
         const string DB_DOMAIN = "https://song-search-4c7ce-default-rtdb.europe-west1.firebasedatabase.app";
 
-        //songs and genres fuctions 
-        static List<Song> songlst = new List<Song>();
-        static Dictionary<string, Genre> genres = new Dictionary<string, Genre>();
-        //static List<User> users = new List<User>();
-
-        //fakedata
+        public static List<Song> songlst = new List<Song>();
+        public static Dictionary<string, Genre> genres = new Dictionary<string, Genre>();
         public static void Init()
         {
             var config = new FirebaseAuthConfig()
@@ -48,7 +45,7 @@ namespace testproject.Services
                   AuthTokenAsyncFactory = () => Task.FromResult(authConnectionClient.User.Credential.IdToken)
               });
 
-            AddGenreAsync("Rock", new Genre() { Name = "Rock", Icon = "*", Color = Colors.Blue });
+            /*AddGenreAsync("Rock", new Genre() { Name = "Rock", Icon = "*", Color = Colors.Blue });
             AddGenreAsync("Indie", new Genre() { Name = "Indie", Icon = "*", Color = Colors.Green });
             AddGenreAsync("Jazz", new Genre() { Name = "Jazz", Icon = "*", Color = Colors.Purple });
             AddGenreAsync("Rap", new Genre() { Name = "Rap", Icon = "*", Color = Colors.Red });
@@ -64,7 +61,41 @@ namespace testproject.Services
             AddSongAsync(new Song() { Name = "Alright", Duration = 219, Artist = "Kendrick Lamar", Icon = "alright.jpg", Genres = new List<Genre>() { genres["Rap"], genres["Jazz"] } });
             AddSongAsync(new Song() { Name = "Lose Yourself", Duration = 321, Artist = "Eminem", Icon = "loseyourself.jpg", Genres = new List<Genre>() { genres["Rap"], genres["Rock"] } });
             AddSongAsync(new Song() { Name = "The Less I Know The Better", Duration = 219, Artist = "Tame Impala", Icon = "thelessiknowthebetter.jpeg", Genres = new List<Genre>() { genres["Indie"], genres["AltRock"] } });
-            AddSongAsync(new Song() { Name = "HUMBLE.", Duration = 177, Artist = "Kendrick Lamar", Icon = "humble.png", Genres = new List<Genre>() { genres["Rap"], genres["Indie"] } }); 
+            AddSongAsync(new Song() { Name = "HUMBLE.", Duration = 177, Artist = "Kendrick Lamar", Icon = "humble.png", Genres = new List<Genre>() { genres["Rap"], genres["Indie"] } }); */
+        }
+        public static async Task LoadGenresAsync()
+        {
+            var genresData = await fireBaseConnectionClient
+                .Child("genres")
+                .OnceAsync<Genre>();
+
+            genres.Clear();
+
+            foreach (var item in genresData)
+            {
+                genres[item.Key] = item.Object;
+            }
+        }
+        public static async Task LoadSongsAsync()
+        {
+            var songsData = await fireBaseConnectionClient
+                .Child("users")
+                .Child(CurrentUserUid)
+                .Child("songs")
+                .OnceAsync<Song>();
+
+            songlst.Clear();
+
+            foreach (var item in songsData)
+            {
+                var song = item.Object;
+                song.Genres = song.GenreKeys
+                    .Where(k => genres.ContainsKey(k))
+                    .Select(k => genres[k])
+                    .ToList();
+
+                songlst.Add(song);
+            }
         }
         public static async Task<bool> AddSongAsync(Song song)
         {

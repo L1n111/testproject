@@ -18,6 +18,13 @@ public partial class CoLView : ContentPage
         Button button = (Button)sender;
         Song song = (Song)button.BindingContext;
         string genres = string.Join(", ", song.Genres);
-        await DisplayAlert("Song Info", $"Name: {song.Name}\nArtist: {song.Artist}\nGenres: {genres}\nDuration: {song.Duration} seconds", "OK");
+        await DisplayAlertAsync("Song Info", $"Name: {song.Name}\nArtist: {song.Artist}\nGenres: {genres}\nDuration: {song.Duration} seconds", "OK");
+    }
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        var vm = (CoLViewViewModel)BindingContext;
+        vm.OnPropertyChanged(nameof(CoLViewViewModel.UserUid));
+        vm.LoadSongs();
     }
 }

@@ -66,7 +66,6 @@ internal class LoginPageViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
-    public static string uuid;
 
     private async void SignIn()
     {
@@ -84,7 +83,9 @@ internal class LoginPageViewModel : ViewModelBase
         try
         {
             var respondAuthUserData = await DataRepo.authConnectionClient.SignInWithEmailAndPasswordAsync(email, password);
-            uuid = DataRepo.authConnectionClient.User.Uid;
+            DataRepo.CurrentUserUid = DataRepo.authConnectionClient.User.Uid;
+            await DataRepo.LoadGenresAsync();
+            await DataRepo.LoadSongsAsync();
             return true;
         }
         catch (FirebaseAuthException ex)

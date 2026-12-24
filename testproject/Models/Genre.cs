@@ -11,6 +11,7 @@ namespace testproject.Models
         public required string Name { get; set; }
         public required string Icon { get; set; }
         public required Color Color { get; set; }
+        public string order { get; set; } = "0"; 
 
         public override string ToString()
         {
