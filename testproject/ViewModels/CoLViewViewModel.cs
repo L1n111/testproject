@@ -12,6 +12,10 @@ namespace testproject.ViewModels
 {
     internal class CoLViewViewModel : ViewModelBase
     {
+        readonly MusicService music = new();
+        public ObservableCollection<Track> SearchResults { get; } = new();
+        public string SearchText { get; set; } = "";
+        public ICommand SearchCommand { get; }
         public ICommand AddSongCommand { get; set; }
         public ICommand RemoveSongCommand { get; set; }
         public string UserUid => DataRepo.CurrentUserUid ?? "Not logged in";
@@ -21,6 +25,7 @@ namespace testproject.ViewModels
             LoadSongs();
             AddSongCommand = new Command<Song>(AddSong);
             RemoveSongCommand = new Command<Song>(RemoveSong);
+            SearchCommand = new Command(async () => await Search());
         }
         public ObservableCollection<Song> Songs { get; set; } = new ObservableCollection<Song>();
         public async void LoadSongs()
@@ -32,11 +37,25 @@ namespace testproject.ViewModels
                 Songs.Add(song);
             }
         }
+        async Task Search()
+        {
+            if (string.IsNullOrEmpty(SearchText)) return;
+            try
+            {
+                var tracks = await music.SearchAsync(SearchText);
+                SearchResults.Clear();
+                foreach (var t in tracks) SearchResults.Add(t);
+            }
+            catch(HttpRequestException)
+            {
+                //
+            }
+        }
         private async void AddSong(Song song)
         {
             await DataRepo.AddSongAsync(song);
             Songs.Add(song);
-                
+
         }
         private async void RemoveSong(Song song)
         {

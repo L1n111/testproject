@@ -11,6 +11,27 @@
                HorizontalOptions="Start"
                Margin="4,0,0,0" />
 
+
+            <Grid RowDefinitions="Auto, *">
+                <SearchBar Placeholder="Search songs"
+                           Text="{Binding SearchText}"
+                           SearchCommand="{Binding SearchCommand}" />
+                <CollectionView Grid.Row="1" ItemsSource="{Binding SearchResults}">
+                    <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="60,*" Padding="10" ColumnSpacing="10">
+                            <Image Source="{Binding Album.Cover_Medium}" />
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                <Label Text="{Binding Artist.Name}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+
+
             <CollectionView x:Name="MyCollectionView"
                         ItemsSource="{Binding Songs}">
                 <CollectionView.ItemsLayout>
