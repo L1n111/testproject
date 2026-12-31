@@ -13,6 +13,7 @@ namespace testproject.Models
         public string Artist { get; set; }
         public string Icon { get; set; }
         public List<Genre> Genres { get; set; }
-        public List<string> GenreKeys { get; set; } 
+        public List<string> GenreKeys { get; set; } = new();
     }
 }
+        

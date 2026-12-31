@@ -18,17 +18,20 @@ namespace testproject.ViewModels
         public ICommand SearchCommand { get; }
         public ICommand AddSongCommand { get; set; }
         public ICommand RemoveSongCommand { get; set; }
+        public ICommand AddTrackCommand { get; set; }
+
         public string UserUid => DataRepo.CurrentUserUid ?? "Not logged in";
 
         public CoLViewViewModel()
         {
             LoadSongs();
-            AddSongCommand = new Command<Song>(AddSong);
+            AddSongCommand = new Command<Song>(AddSongAsync);
             RemoveSongCommand = new Command<Song>(RemoveSong);
+            AddTrackCommand = new Command<Track>(async track => await AddTrackToSongsAsync(track));
             SearchCommand = new Command(async () => await Search());
         }
         public ObservableCollection<Song> Songs { get; set; } = new ObservableCollection<Song>();
-        public async void LoadSongs()
+        public void LoadSongs()
         {
             Songs.Clear();
             if (DataRepo.songlst == null) return;
@@ -51,14 +54,31 @@ namespace testproject.ViewModels
                 //
             }
         }
-        private async void AddSong(Song song)
+        private async Task AddTrackToSongsAsync(Track? track)
+        {
+            if (track is null) return;
+
+            Song song = MusicService.ToSong(track);
+
+            bool exists = Songs.Any(s =>
+                string.Equals(s.Name, song.Name, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(s.Artist, song.Artist, StringComparison.OrdinalIgnoreCase));
+
+            if (exists) return;
+
+            AddSongAsync(song);
+            await DataRepo.AddUserSongAsync(UserUid, song);
+        }
+
+        private async void AddSongAsync(Song song)
         {
             await DataRepo.AddSongAsync(song);
             Songs.Add(song);
-
         }
+
         private async void RemoveSong(Song song)
         {
+            await DataRepo.RemoveUserSongAsync(UserUid, song);
             await DataRepo.RemoveSongAsync(song);
             Songs.Remove(song);
         }

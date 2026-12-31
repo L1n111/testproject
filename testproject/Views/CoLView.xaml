@@ -14,20 +14,38 @@
 
             <Grid RowDefinitions="Auto, *">
                 <SearchBar Placeholder="Search songs"
-                           Text="{Binding SearchText}"
-                           SearchCommand="{Binding SearchCommand}" />
-                <CollectionView Grid.Row="1" ItemsSource="{Binding SearchResults}">
+               Text="{Binding SearchText}"
+               SearchCommand="{Binding SearchCommand}" />
+
+                <CollectionView x:Name="SearchResultsView"
+                    Grid.Row="1"
+                    ItemsSource="{Binding SearchResults}"
+                    HeightRequest="220">
                     <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Grid ColumnDefinitions="60,*" Padding="10" ColumnSpacing="10">
-                            <Image Source="{Binding Album.Cover_Medium}" />
-                            <VerticalStackLayout Grid.Column="1">
-                                <Label Text="{Binding Title}" FontAttributes="Bold" />
-                                <Label Text="{Binding Artist.Name}" />
-                            </VerticalStackLayout>
-                        </Grid>
-                    </DataTemplate>
-                                </CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="60,*,Auto" Padding="10" ColumnSpacing="10">
+                                <Image Source="{Binding Album.Cover_Medium}"
+                           HeightRequest="50"
+                           WidthRequest="50"
+                           Aspect="AspectFill" />
+
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="{Binding Title}"
+                               FontAttributes="Bold"
+                               LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Artist.Name}"
+                               LineBreakMode="TailTruncation" />
+                                </VerticalStackLayout>
+
+                                <Button Grid.Column="2"
+                            Text="Add"
+                            VerticalOptions="Center"
+                            Padding="10,4"
+                            Command="{Binding Source={x:Reference SearchResultsView}, Path=BindingContext.AddTrackCommand}"
+                            CommandParameter="{Binding .}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
                 </CollectionView>
             </Grid>
 

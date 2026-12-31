@@ -97,6 +97,56 @@ namespace testproject.Services
                 songlst.Add(song);
             }
         }
+
+        public static async Task<string> AddUserSongAsync(string uid, Song song)
+        {
+            var songsRef = fireBaseConnectionClient
+                .Child("users")
+                .Child(uid)
+                .Child("songs");
+
+            var existing = await songsRef.OnceAsync<Song>();
+            int nextIndex = 1;
+
+            foreach (var entry in existing)
+            {
+                if (entry.Key.StartsWith("song_", StringComparison.OrdinalIgnoreCase) &&
+                    int.TryParse(entry.Key.AsSpan(5), out int n) &&
+                    n >= nextIndex)
+                {
+                    nextIndex = n + 1;
+                }
+            }
+
+            string key = $"song_{nextIndex}";
+            await songsRef.Child(key).PutAsync(song);
+            return key;
+        }
+
+        public static async Task<bool> RemoveUserSongAsync(string uid, Song song)
+        {
+            var songsRef = fireBaseConnectionClient
+                .Child("users")
+                .Child(uid)
+                .Child("songs");
+
+            var existing = await songsRef.OnceAsync<Song>();
+
+            foreach (var entry in existing)
+            {
+                if (entry.Object is not null &&
+                    string.Equals(entry.Object.Name, song.Name, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(entry.Object.Artist, song.Artist, StringComparison.OrdinalIgnoreCase) &&
+                    entry.Object.Duration == song.Duration)
+                {
+                    await songsRef.Child(entry.Key).DeleteAsync();
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public static async Task<bool> AddSongAsync(Song song)
         {
             songlst.Add(song);
@@ -119,23 +169,6 @@ namespace testproject.Services
         {
             return songlst;
         }
-        /*public static async Task<List<User>> GetUsersAsync()
-        {
-            return users;
-        }
-        public static async Task<bool> RegisterNewUserAsync(string name, string email, string password, DateTime birthday)
-        {
-            User foundUser = users.Find(user => user.Email.ToLower() == email.ToLower());
-            if (foundUser == null)
-            {
-                users.Add(new User() { Name = name, Email = email, Password = password, BirthDate = birthday });
-                return true;
-            }
-            else
-            {
-                return false;
-            }
-        }*/
         
     }
 }
